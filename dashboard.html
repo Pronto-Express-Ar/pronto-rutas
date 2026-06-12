@@ -6,675 +6,541 @@
 <title>Dashboard Rutas — Pronto Express</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #0f1117;
-    --surface: #181c26;
-    --surface2: #1f2435;
-    --border: #2a3045;
-    --accent: #3b82f6;
-    --accent-dim: rgba(59,130,246,0.12);
-    --green: #22c55e;
-    --green-dim: rgba(34,197,94,0.12);
-    --amber: #f59e0b;
-    --amber-dim: rgba(245,158,11,0.12);
-    --purple: #a855f7;
-    --purple-dim: rgba(168,85,247,0.12);
-    --red: #ef4444;
-    --text: #e2e8f0;
-    --text2: #8892a4;
-    --text3: #4a5568;
+    --bg: #0f1117; --surface: #181c26; --surface2: #1f2435;
+    --border: #2a3045; --accent: #3b82f6;
+    --green: #22c55e; --amber: #f59e0b; --purple: #a855f7;
+    --text: #e2e8f0; --text2: #8892a4; --text3: #4a5568;
     --font: 'Inter', system-ui, sans-serif;
     --mono: 'JetBrains Mono', monospace;
-    --radius: 10px;
+    --r: 10px;
   }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  body {
-    font-family: var(--font);
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.5;
-  }
-
-  /* ── HEADER ── */
+  /* HEADER */
   header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
   }
-  .logo {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  .logo span { color: var(--text2); font-weight: 400; }
-  header .spacer { flex: 1; }
-  .last-updated {
-    font-size: 12px;
-    color: var(--text3);
-    font-family: var(--mono);
-  }
+  .logo { font-size: 13px; font-weight: 700; letter-spacing:.1em; text-transform:uppercase; color: var(--accent); }
+  .logo span { color: var(--text2); font-weight:400; }
+  header .spacer { flex:1; }
+  .last-upd { font-size:11px; color: var(--text3); font-family: var(--mono); }
   .upload-btn {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--accent-dim);
-    color: var(--accent);
-    border: 1px solid rgba(59,130,246,0.3);
-    border-radius: 7px;
-    padding: 7px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .15s, border-color .15s;
-    font-family: var(--font);
+    display:flex; align-items:center; gap:7px;
+    background: rgba(59,130,246,.12); color: var(--accent);
+    border: 1px solid rgba(59,130,246,.3); border-radius:7px;
+    padding:7px 14px; font-size:13px; font-weight:600;
+    cursor:pointer; transition:.15s; font-family:var(--font);
   }
-  .upload-btn:hover { background: rgba(59,130,246,0.22); border-color: var(--accent); }
-  #file-input { display: none; }
+  .upload-btn:hover { background: rgba(59,130,246,.22); border-color: var(--accent); }
+  #file-input { display:none; }
 
-  /* ── FILTERS ── */
+  /* MAIN */
+  main { padding: 20px 24px; display:flex; flex-direction:column; gap:20px; }
+
+  /* SEARCH — top */
+  .search-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 16px 18px;
+  }
+  .search-row {
+    display:flex; align-items:center; gap:10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius:8px; padding:0 14px; transition:.15s;
+  }
+  .search-row:focus-within { border-color: var(--accent); }
+  .ico { color: var(--text3); flex-shrink:0; }
+  #csearch {
+    flex:1; background:none; border:none; outline:none;
+    color: var(--text); font-size:14px; font-family:var(--font); padding:11px 0;
+  }
+  #csearch::placeholder { color: var(--text3); }
+  .clr-btn {
+    background:none; border:none; color:var(--text3); cursor:pointer;
+    font-size:18px; line-height:1; display:none; padding:2px 4px;
+  }
+  .clr-btn.on { display:block; }
+  #search-results { margin-top:12px; }
+
+  /* FILTERS */
   .filters {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 24px;
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 18px;
+    display:flex; gap:16px; flex-wrap:wrap; align-items:center;
   }
-  .filter-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--text3);
-    margin-right: 2px;
-  }
-  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fl { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; }
   .pill {
-    padding: 5px 13px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text2);
-    transition: all .15s;
-    font-family: var(--font);
+    padding:5px 13px; border-radius:20px; font-size:13px; font-weight:500;
+    cursor:pointer; border:1px solid var(--border);
+    background:transparent; color:var(--text2);
+    transition:.15s; font-family:var(--font);
   }
-  .pill:hover { border-color: var(--accent); color: var(--text); }
-  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .pill[data-v="24"].active  { background: #3b82f6; border-color: #3b82f6; }
-  .pill[data-v="26"].active  { background: #22c55e; border-color: #22c55e; color: #000; }
-  .pill[data-v="28"].active  { background: #a855f7; border-color: #a855f7; }
-  .pill[data-v="30"].active  { background: #f59e0b; border-color: #f59e0b; color: #000; }
-  .divider-v { width: 1px; height: 28px; background: var(--border); }
+  .pill:hover { border-color:var(--accent); color:var(--text); }
+  .pill.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .pill[data-v="24"].on { background:#3b82f6; border-color:#3b82f6; color:#fff; }
+  .pill[data-v="26"].on { background:#22c55e; border-color:#22c55e; color:#000; }
+  .pill[data-v="28"].on { background:#a855f7; border-color:#a855f7; color:#fff; }
+  .pill[data-v="30"].on { background:#f59e0b; border-color:#f59e0b; color:#000; }
+  .sep { width:1px; height:26px; background:var(--border); }
 
-  /* ── MAIN LAYOUT ── */
-  main { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
-
-  /* ── KPI CARDS ── */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-  }
+  /* KPIs */
+  .kpi-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .kpi {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px 20px;
-    position: relative;
-    overflow: hidden;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r); padding:22px 24px; position:relative; overflow:hidden;
   }
-  .kpi::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-  }
-  .kpi.blue::before  { background: var(--accent); }
-  .kpi.green::before { background: var(--green); }
-  .kpi.amber::before { background: var(--amber); }
-  .kpi.purple::before{ background: var(--purple); }
-  .kpi-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin-bottom: 8px; }
-  .kpi-value { font-size: 26px; font-weight: 700; font-family: var(--mono); line-height: 1; }
-  .kpi.blue   .kpi-value { color: var(--accent); }
-  .kpi.green  .kpi-value { color: var(--green); }
-  .kpi.amber  .kpi-value { color: var(--amber); }
-  .kpi.purple .kpi-value { color: var(--purple); }
-  .kpi-sub { font-size: 12px; color: var(--text3); margin-top: 6px; font-family: var(--mono); }
+  .kpi::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; }
+  .kpi.blue::before  { background:var(--accent); }
+  .kpi.green::before { background:var(--green); }
+  .kpi-lbl { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text2); margin-bottom:10px; }
+  .kpi-val { font-size:32px; font-weight:700; font-family:var(--mono); line-height:1; }
+  .kpi.blue  .kpi-val { color:var(--accent); }
+  .kpi.green .kpi-val { color:var(--green); }
+  .kpi-unit { font-size:14px; font-weight:400; margin-left:4px; opacity:.6; }
+  .kpi-sub { font-size:12px; color:var(--text3); margin-top:8px; font-family:var(--mono); }
 
-  /* ── SECTION TITLES ── */
-  .section-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
+  /* RUTAS TABLE */
+  .sec-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .sec-title { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text2); }
+  .badge-count {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:20px; padding:2px 9px; font-size:11px; font-family:var(--mono); color:var(--text3);
   }
-  .section-title {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--text2);
-  }
-  .section-count {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 2px 10px;
-    font-size: 11px;
-    font-family: var(--mono);
-    color: var(--text3);
-  }
-
-  /* ── TABLE ── */
-  .table-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  table { width: 100%; border-collapse: collapse; }
-  thead tr { background: var(--surface2); }
+  .tbl-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  thead tr { background:var(--surface2); }
   thead th {
-    padding: 11px 16px;
-    text-align: left;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--text3);
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
-    border-bottom: 1px solid var(--border);
-    transition: color .15s;
+    padding:10px 16px; text-align:left; font-size:11px; font-weight:600;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--text3);
+    border-bottom:1px solid var(--border); cursor:pointer; user-select:none;
+    white-space:nowrap; transition:color .15s;
   }
-  thead th:hover { color: var(--text); }
-  thead th.sorted { color: var(--accent); }
-  thead th.num, tbody td.num { text-align: right; }
-  tbody tr {
-    border-bottom: 1px solid var(--border);
-    transition: background .1s;
-    cursor: default;
-  }
-  tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: var(--surface2); }
-  tbody td { padding: 10px 16px; font-size: 13px; }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
-  .badge.v24  { background: rgba(59,130,246,.15);  color: #60a5fa; }
-  .badge.v26  { background: rgba(34,197,94,.15);   color: #4ade80; }
-  .badge.v28  { background: rgba(168,85,247,.15);  color: #c084fc; }
-  .badge.v30  { background: rgba(245,158,11,.15);  color: #fbbf24; }
-  .badge.v24 .badge-dot  { background: #60a5fa; }
-  .badge.v26 .badge-dot  { background: #4ade80; }
-  .badge.v28 .badge-dot  { background: #c084fc; }
-  .badge.v30 .badge-dot  { background: #fbbf24; }
-  .mono { font-family: var(--mono); }
-  .text2 { color: var(--text2); }
-  .text3 { color: var(--text3); }
+  thead th:hover { color:var(--text); }
+  thead th.sorted { color:var(--accent); }
+  thead th.r, td.r { text-align:right; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .1s; cursor:pointer; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--surface2); }
+  tbody tr.selected { background:rgba(59,130,246,.08); }
+  td { padding:10px 16px; font-size:13px; }
 
-  /* empty state */
-  .empty {
-    padding: 48px;
-    text-align: center;
-    color: var(--text3);
-    font-size: 14px;
+  /* vendor badge */
+  .vbadge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 9px; border-radius:20px; font-size:12px; font-weight:600;
   }
+  .dot { width:6px; height:6px; border-radius:50%; }
+  .v24 { background:rgba(59,130,246,.15); color:#60a5fa; }
+  .v26 { background:rgba(34,197,94,.15); color:#4ade80; }
+  .v28 { background:rgba(168,85,247,.15); color:#c084fc; }
+  .v30 { background:rgba(245,158,11,.15); color:#fbbf24; }
+  .v24 .dot { background:#60a5fa; } .v26 .dot { background:#4ade80; }
+  .v28 .dot { background:#c084fc; } .v30 .dot { background:#fbbf24; }
 
-  /* ── SEARCH PANEL ── */
-  .search-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 20px;
-  }
-  .search-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0 14px;
-    transition: border-color .15s;
-  }
-  .search-input-wrap:focus-within { border-color: var(--accent); }
-  .search-icon { color: var(--text3); flex-shrink: 0; }
-  #client-search {
-    flex: 1;
-    background: none;
-    border: none;
-    outline: none;
-    color: var(--text);
-    font-size: 14px;
-    font-family: var(--font);
-    padding: 11px 0;
-  }
-  #client-search::placeholder { color: var(--text3); }
-  .search-clear {
-    background: none;
-    border: none;
-    color: var(--text3);
-    cursor: pointer;
-    padding: 2px 4px;
-    font-size: 18px;
-    line-height: 1;
-    display: none;
-  }
-  .search-clear.visible { display: block; }
-  .search-results { margin-top: 14px; }
+  /* bars */
+  .bar-bg { background:var(--bg); border-radius:3px; height:5px; width:70px; overflow:hidden; flex-shrink:0; }
+  .bar-fill { height:100%; border-radius:3px; }
+  .num-cell { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
 
-  /* ── PAGINATION ── */
-  .pagination {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    padding: 12px 16px;
-    border-top: 1px solid var(--border);
+  .mono { font-family:var(--mono); }
+  .t2 { color:var(--text2); } .t3 { color:var(--text3); }
+
+  /* pagination */
+  .pag {
+    display:flex; align-items:center; justify-content:flex-end;
+    gap:5px; padding:11px 16px; border-top:1px solid var(--border);
   }
-  .page-btn {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--text2);
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 12px;
-    cursor: pointer;
-    font-family: var(--font);
-    transition: all .15s;
+  .pbtn {
+    background:none; border:1px solid var(--border); color:var(--text2);
+    border-radius:6px; padding:4px 9px; font-size:12px; cursor:pointer;
+    font-family:var(--font); transition:.15s;
   }
-  .page-btn:hover { border-color: var(--accent); color: var(--text); }
-  .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .page-btn:disabled { opacity: .35; cursor: not-allowed; }
-  .page-info { font-size: 12px; color: var(--text3); font-family: var(--mono); margin-right: 4px; }
+  .pbtn:hover:not(:disabled) { border-color:var(--accent); color:var(--text); }
+  .pbtn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .pbtn:disabled { opacity:.3; cursor:not-allowed; }
+  .pinfo { font-size:11px; color:var(--text3); font-family:var(--mono); margin-right:4px; }
 
-  /* ── MINI BARS ── */
-  .bar-bg { background: var(--bg); border-radius: 3px; height: 5px; min-width: 60px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  /* empty */
+  .empty { padding:40px; text-align:center; color:var(--text3); font-size:14px; }
 
-  /* sort arrow */
-  thead th::after { content: ''; margin-left: 4px; }
-  thead th.sort-asc::after  { content: ' ↑'; }
-  thead th.sort-desc::after { content: ' ↓'; }
+  /* DETAIL PANEL */
+  .detail-panel {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r); overflow:hidden;
+    display:none;
+  }
+  .detail-panel.open { display:block; }
+  .detail-header {
+    background:var(--surface2); border-bottom:1px solid var(--border);
+    padding:14px 18px; display:flex; align-items:center; gap:12px;
+  }
+  .detail-title { font-size:13px; font-weight:600; color:var(--text); }
+  .detail-meta { font-size:12px; color:var(--text3); font-family:var(--mono); }
+  .detail-header .spacer { flex:1; }
+  .close-btn {
+    background:none; border:1px solid var(--border); color:var(--text3);
+    border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;
+    transition:.15s; font-family:var(--font);
+  }
+  .close-btn:hover { border-color:var(--text2); color:var(--text); }
 
-  /* loading overlay */
+  /* sort arrows */
+  thead th.sort-asc::after  { content:' ↑'; }
+  thead th.sort-desc::after { content:' ↓'; }
+
+  /* loading */
   #loading {
-    position: fixed; inset: 0;
-    background: var(--bg);
-    display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 16px;
-    z-index: 999;
-    transition: opacity .4s;
+    position:fixed; inset:0; background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px; z-index:999; transition:opacity .4s;
   }
-  #loading.hidden { opacity: 0; pointer-events: none; }
-  .spinner {
-    width: 36px; height: 36px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
+  #loading.hidden { opacity:0; pointer-events:none; }
+  .spin {
+    width:32px; height:32px; border:3px solid var(--border);
+    border-top-color:var(--accent); border-radius:50%;
+    animation:spin .8s linear infinite;
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  #loading p { color: var(--text3); font-size: 13px; }
-
-  /* toast */
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #loading p { color:var(--text3); font-size:13px; }
   #toast {
-    position: fixed; bottom: 24px; right: 24px;
-    background: var(--green); color: #000;
-    padding: 10px 18px; border-radius: 8px;
-    font-size: 13px; font-weight: 600;
-    opacity: 0; transition: opacity .3s;
-    z-index: 200; pointer-events: none;
+    position:fixed; bottom:20px; right:20px;
+    background:var(--green); color:#000;
+    padding:9px 16px; border-radius:8px;
+    font-size:13px; font-weight:600;
+    opacity:0; transition:opacity .3s; z-index:200; pointer-events:none;
   }
-  #toast.show { opacity: 1; }
+  #toast.show { opacity:1; }
 
-  /* responsive */
-  @media (max-width: 640px) {
-    main { padding: 14px; }
-    .filters { padding: 10px 14px; }
-    header { padding: 12px 14px; }
-    .kpi-value { font-size: 20px; }
+  @media (max-width:600px) {
+    main { padding:12px; } header { padding:12px; }
+    .kpi-row { grid-template-columns:1fr; }
+    .kpi-val { font-size:26px; }
+    .bar-bg { display:none; }
   }
 </style>
 </head>
 <body>
 
-<div id="loading">
-  <div class="spinner"></div>
-  <p>Cargando datos…</p>
-</div>
-
+<div id="loading"><div class="spin"></div><p>Cargando datos…</p></div>
 <div id="toast"></div>
 
 <header>
   <div class="logo">Pronto Express <span>/ Rutas</span></div>
   <div class="spacer"></div>
-  <span class="last-updated" id="last-updated">—</span>
+  <span class="last-upd" id="last-upd">—</span>
   <label class="upload-btn" for="file-input">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
     Actualizar datos
   </label>
   <input type="file" id="file-input" accept=".json">
 </header>
 
-<div class="filters">
-  <span class="filter-label">Mes</span>
-  <div class="pill-group" id="month-pills"></div>
-  <div class="divider-v"></div>
-  <span class="filter-label">Vendedor</span>
-  <div class="pill-group" id="vendor-pills"></div>
-</div>
-
 <main>
 
+  <!-- BUSCADOR -->
+  <div class="search-wrap">
+    <div class="search-row">
+      <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="csearch" placeholder="Buscar cliente por nombre o código…" autocomplete="off">
+      <button class="clr-btn" id="clr-btn">×</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <span class="fl">Mes</span>
+    <div class="pills" id="month-pills"></div>
+    <div class="sep"></div>
+    <span class="fl">Vendedor</span>
+    <div class="pills" id="vendor-pills"></div>
+  </div>
+
   <!-- KPIs -->
-  <div class="kpi-grid" id="kpi-grid">
+  <div class="kpi-row">
     <div class="kpi blue">
-      <div class="kpi-label">Monto total</div>
-      <div class="kpi-value" id="kpi-monto">—</div>
-      <div class="kpi-sub" id="kpi-monto-sub">—</div>
+      <div class="kpi-lbl">Monto vendido</div>
+      <div class="kpi-val" id="kpi-monto">—</div>
+      <div class="kpi-sub" id="kpi-monto-full">—</div>
     </div>
     <div class="kpi green">
-      <div class="kpi-label">Peso total</div>
-      <div class="kpi-value" id="kpi-peso">—</div>
-      <div class="kpi-sub" id="kpi-peso-sub">—</div>
-    </div>
-    <div class="kpi amber">
-      <div class="kpi-label">Rutas</div>
-      <div class="kpi-value" id="kpi-rutas">—</div>
-      <div class="kpi-sub" id="kpi-rutas-sub">—</div>
-    </div>
-    <div class="kpi purple">
-      <div class="kpi-label">Clientes únicos</div>
-      <div class="kpi-value" id="kpi-clientes">—</div>
-      <div class="kpi-sub" id="kpi-clientes-sub">—</div>
+      <div class="kpi-lbl">Peso vendido</div>
+      <div class="kpi-val" id="kpi-peso">— <span class="kpi-unit">kg</span></div>
+      <div class="kpi-sub" id="kpi-rutas-info">—</div>
     </div>
   </div>
 
-  <!-- Tabla rutas -->
+  <!-- TABLA RUTAS -->
   <div>
-    <div class="section-head">
-      <div class="section-title">Rutas de venta</div>
-      <div class="section-count" id="rutas-count">0</div>
+    <div class="sec-head">
+      <div class="sec-title">Rutas</div>
+      <div class="badge-count" id="rutas-count">0</div>
     </div>
-    <div class="table-wrap">
-      <table id="rutas-table">
+    <div class="tbl-wrap">
+      <table id="rutas-tbl">
         <thead>
           <tr>
             <th data-col="planilla_num" data-type="num">Planilla</th>
             <th data-col="Fecha Comprobante" data-type="str">Fecha</th>
             <th data-col="Vendedor" data-type="num">Vendedor</th>
-            <th data-col="monto" data-type="num" class="num sorted sort-desc">Monto $</th>
-            <th data-col="peso" data-type="num" class="num">Peso kg</th>
-            <th data-col="clientes" data-type="num" class="num">Clientes</th>
+            <th data-col="monto" data-type="num" class="r sorted sort-desc">Monto $</th>
+            <th data-col="peso" data-type="num" class="r">Peso kg</th>
+            <th data-col="clientes" data-type="num" class="r">Clientes</th>
           </tr>
         </thead>
         <tbody id="rutas-tbody"></tbody>
       </table>
-      <div class="pagination" id="rutas-pag"></div>
+      <div class="pag" id="rutas-pag"></div>
     </div>
   </div>
 
-  <!-- Buscador clientes -->
-  <div>
-    <div class="section-head">
-      <div class="section-title">Buscar cliente</div>
-    </div>
-    <div class="search-box">
-      <div class="search-input-wrap">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="client-search" placeholder="Nombre o código de cliente…" autocomplete="off">
-        <button class="search-clear" id="search-clear" title="Limpiar">×</button>
+  <!-- DETALLE RUTA -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <div>
+        <div class="detail-title" id="detail-title">Planilla —</div>
+        <div class="detail-meta" id="detail-meta">—</div>
       </div>
-      <div class="search-results" id="search-results"></div>
+      <div class="spacer"></div>
+      <button class="close-btn" onclick="closeDetail()">Cerrar ×</button>
     </div>
+    <table>
+      <thead>
+        <tr>
+          <th data-col2="Cliente" data-type="num">Cód.</th>
+          <th data-col2="Razon Social" data-type="str">Cliente</th>
+          <th data-col2="monto" data-type="num" class="r sorted2 sort-desc2">Monto $</th>
+          <th data-col2="peso" data-type="num" class="r">Peso kg</th>
+        </tr>
+      </thead>
+      <tbody id="detail-tbody"></tbody>
+    </table>
   </div>
 
 </main>
 
 <script>
-// ─── DATA ───────────────────────────────────────────────────────────────────
-let DB = { rutas: [], clientes: [], meses: [], vendedores: {} };
+let DB = { rutas:[], clientes:[], meses:[], vendedores:{} };
+let state = { meses:[], vendedores:[], sortCol:'monto', sortDir:'desc', page:1, perPage:25 };
+let detailState = { sortCol:'monto', sortDir:'desc' };
+let selectedPlanilla = null;
 
-// ─── STATE ──────────────────────────────────────────────────────────────────
-let state = {
-  meses: [],          // selected months (empty = all)
-  vendedores: [],     // selected vendors (empty = all)
-  sortCol: 'monto',
-  sortDir: 'desc',
-  page: 1,
-  perPage: 20,
-};
+const VC = { 24:'v24', 26:'v26', 28:'v28', 30:'v30' };
 
-const VCOLORS = { 24:'v24', 26:'v26', 28:'v28', 30:'v30' };
-
-// ─── HELPERS ────────────────────────────────────────────────────────────────
 const fmt$ = v => {
-  if (v >= 1_000_000) return '$' + (v/1_000_000).toFixed(1) + 'M';
-  if (v >= 1_000)     return '$' + (v/1_000).toFixed(0) + 'K';
-  return '$' + v.toFixed(0);
+  if (v>=1_000_000) return '$'+(v/1_000_000).toFixed(2)+'M';
+  if (v>=1_000)     return '$'+(v/1_000).toFixed(0)+'K';
+  return '$'+v.toFixed(0);
 };
-const fmtFull$ = v => '$' + Math.round(v).toLocaleString('es-AR');
-const fmtKg  = v => v >= 1000 ? (v/1000).toFixed(1)+'t' : v.toFixed(1)+'kg';
-const fmtDate = s => {
-  if (!s) return '—';
-  const [y,m,d] = s.split('-');
-  return `${d}/${m}/${y.slice(2)}`;
-};
-const mesLabel = s => {
-  if (!s) return s;
-  const [y,m] = s.split('-');
-  const names = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  return names[parseInt(m)-1] + ' ' + y.slice(2);
-};
+const fmtFull = v => '$'+Math.round(v).toLocaleString('es-AR');
+const fmtDate = s => { if(!s) return '—'; const[y,m,d]=s.split('-'); return `${d}/${m}/${y.slice(2)}`; };
+const mesLabel = s => { const[y,m]=s.split('-'); return ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][+m-1]+' '+y.slice(2); };
+const vName = v => (DB.vendedores[v]||'').split(' ')[0];
 
-// ─── FILTER ─────────────────────────────────────────────────────────────────
-function filteredRutas() {
-  return DB.rutas.filter(r => {
-    if (state.meses.length && !state.meses.includes(r.mes)) return false;
-    if (state.vendedores.length && !state.vendedores.includes(r.Vendedor)) return false;
-    return true;
-  });
+function filtRutas() {
+  return DB.rutas.filter(r =>
+    (!state.meses.length || state.meses.includes(r.mes)) &&
+    (!state.vendedores.length || state.vendedores.includes(r.Vendedor))
+  );
 }
-function filteredClientes() {
-  return DB.clientes.filter(c => {
-    if (state.meses.length && !state.meses.includes(c.mes)) return false;
-    if (state.vendedores.length && !state.vendedores.includes(c.Vendedor)) return false;
-    return true;
-  });
+function filtClientes() {
+  return DB.clientes.filter(c =>
+    (!state.meses.length || state.meses.includes(c.mes)) &&
+    (!state.vendedores.length || state.vendedores.includes(c.Vendedor))
+  );
 }
 
-// ─── KPIs ────────────────────────────────────────────────────────────────────
+// ── KPIs ─────────────────────────────────────────────────────────────────────
 function renderKPIs() {
-  const rutas = filteredRutas();
-  const clientes = filteredClientes();
+  const rutas = filtRutas();
+  const totalMonto = rutas.reduce((a,r)=>a+r.monto,0);
+  const totalPeso  = rutas.reduce((a,r)=>a+r.peso,0);
 
-  const totalMonto = rutas.reduce((a,r) => a + r.monto, 0);
-  const totalPeso  = rutas.reduce((a,r) => a + r.peso, 0);
-  const uniqueClientes = new Set(clientes.map(c => c.Cliente)).size;
-
-  document.getElementById('kpi-monto').textContent = fmt$(totalMonto);
-  document.getElementById('kpi-monto-sub').textContent = fmtFull$(totalMonto);
-  document.getElementById('kpi-peso').textContent  = fmtKg(totalPeso);
-  document.getElementById('kpi-peso-sub').textContent = totalPeso.toFixed(1) + ' kg totales';
-  document.getElementById('kpi-rutas').textContent = rutas.length.toLocaleString();
-  document.getElementById('kpi-rutas-sub').textContent = 'planillas de reparto';
-  document.getElementById('kpi-clientes').textContent = uniqueClientes.toLocaleString();
-  document.getElementById('kpi-clientes-sub').textContent = 'en la selección actual';
+  document.getElementById('kpi-monto').innerHTML = fmt$(totalMonto);
+  document.getElementById('kpi-monto-full').textContent = fmtFull(totalMonto)+' — Subtotal Final';
+  document.getElementById('kpi-peso').innerHTML = totalPeso.toFixed(2)+' <span class="kpi-unit">kg</span>';
+  document.getElementById('kpi-rutas-info').textContent = rutas.length+' rutas · '+new Set(rutas.map(r=>r.clientes)).size+' días con datos';
 }
 
-// ─── RUTAS TABLE ─────────────────────────────────────────────────────────────
+// ── RUTAS TABLE ───────────────────────────────────────────────────────────────
 function sortedRutas() {
-  const rows = filteredRutas().slice();
-  const { sortCol, sortDir } = state;
-  rows.sort((a,b) => {
-    let av = a[sortCol], bv = b[sortCol];
-    if (typeof av === 'string') av = av.toLowerCase(), bv = bv.toLowerCase();
-    if (av < bv) return sortDir === 'asc' ? -1 : 1;
-    if (av > bv) return sortDir === 'asc' ? 1 : -1;
-    return 0;
+  const rows = filtRutas().slice();
+  rows.sort((a,b)=>{
+    let av=a[state.sortCol], bv=b[state.sortCol];
+    if(typeof av==='string') {av=av.toLowerCase();bv=bv.toLowerCase();}
+    return av<bv?(state.sortDir==='asc'?-1:1):av>bv?(state.sortDir==='asc'?1:-1):0;
   });
   return rows;
 }
 
 function renderRutas() {
   const rows = sortedRutas();
-  const total = rows.length;
-  const { page, perPage } = state;
-  const start = (page-1)*perPage;
-  const slice = rows.slice(start, start+perPage);
+  const {page,perPage} = state;
+  const slice = rows.slice((page-1)*perPage, page*perPage);
+  const maxM = Math.max(...rows.map(r=>r.monto),1);
+  const maxP = Math.max(...rows.map(r=>r.peso),1);
 
-  // max values for bars
-  const maxMonto = Math.max(...rows.map(r=>r.monto), 1);
-  const maxPeso  = Math.max(...rows.map(r=>r.peso), 1);
-
-  document.getElementById('rutas-count').textContent = total;
-
+  document.getElementById('rutas-count').textContent = rows.length;
   const tbody = document.getElementById('rutas-tbody');
+
   if (!slice.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">Sin resultados para esta selección</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Sin resultados</td></tr>';
   } else {
     tbody.innerHTML = slice.map(r => {
-      const vc = VCOLORS[r.Vendedor] || '';
-      const nombre = DB.vendedores[r.Vendedor] || r['Descripcion Vendedor'] || r.Vendedor;
-      const montoBar = (r.monto/maxMonto*100).toFixed(1);
-      const pesoBar  = (r.peso/maxPeso*100).toFixed(1);
-      return `<tr>
-        <td class="mono">${r.planilla_num}</td>
-        <td class="mono text2">${fmtDate(r['Fecha Comprobante'])}</td>
-        <td><span class="badge ${vc}"><span class="badge-dot"></span>${nombre.split(' ')[0]}</span></td>
-        <td class="num">
-          <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end">
-            <div class="bar-bg" style="width:70px"><div class="bar-fill" style="width:${montoBar}%;background:#3b82f6"></div></div>
+      const vc = VC[r.Vendedor]||'';
+      const sel = selectedPlanilla===r.planilla_num ? 'selected':'';
+      return `<tr class="${sel}" onclick="openDetail(${r.planilla_num})">
+        <td class="mono t3">${r.planilla_num}</td>
+        <td class="mono t2">${fmtDate(r['Fecha Comprobante'])}</td>
+        <td><span class="vbadge ${vc}"><span class="dot"></span>${vName(r.Vendedor)}</span></td>
+        <td class="r">
+          <div class="num-cell">
+            <div class="bar-bg"><div class="bar-fill" style="width:${(r.monto/maxM*100).toFixed(1)}%;background:#3b82f6"></div></div>
             <span class="mono">${fmt$(r.monto)}</span>
           </div>
         </td>
-        <td class="num">
-          <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end">
-            <div class="bar-bg" style="width:70px"><div class="bar-fill" style="width:${pesoBar}%;background:#22c55e"></div></div>
-            <span class="mono text2">${r.peso.toFixed(1)}</span>
+        <td class="r">
+          <div class="num-cell">
+            <div class="bar-bg"><div class="bar-fill" style="width:${(r.peso/maxP*100).toFixed(1)}%;background:#22c55e"></div></div>
+            <span class="mono t2">${r.peso.toFixed(2)}</span>
           </div>
         </td>
-        <td class="num mono text2">${r.clientes}</td>
+        <td class="r mono t3">${r.clientes}</td>
       </tr>`;
     }).join('');
   }
-
-  // pagination
-  renderPagination(total, page, perPage, 'rutas-pag', p => { state.page = p; renderRutas(); });
+  renderPag(rows.length, page, perPage, 'rutas-pag', p=>{state.page=p;renderRutas();});
 }
 
-function renderPagination(total, current, perPage, containerId, onPage) {
-  const pages = Math.ceil(total/perPage);
-  const el = document.getElementById(containerId);
-  if (pages <= 1) { el.innerHTML = ''; return; }
-  const start = (current-1)*perPage+1;
-  const end   = Math.min(current*perPage, total);
+// ── DETAIL ────────────────────────────────────────────────────────────────────
+function openDetail(planilla) {
+  selectedPlanilla = planilla;
+  const ruta = DB.rutas.find(r=>r.planilla_num===planilla);
+  const clientes = DB.clientes.filter(c=>c.planilla_num===planilla);
 
-  let html = `<span class="page-info">${start}-${end} de ${total}</span>`;
-  html += `<button class="page-btn" ${current===1?'disabled':''} onclick="(${onPage.toString()})(${current-1})">‹</button>`;
+  // header
+  document.getElementById('detail-title').textContent = `Planilla ${planilla}`;
+  const vc = VC[ruta?.Vendedor]||'';
+  const vn = DB.vendedores[ruta?.Vendedor] || '';
+  document.getElementById('detail-meta').textContent =
+    `${fmtDate(ruta?.['Fecha Comprobante'])} · ${vn} · ${fmtFull(ruta?.monto||0)} · ${(ruta?.peso||0).toFixed(2)} kg`;
 
-  // show max 5 pages around current
-  let ps = Math.max(1, current-2), pe = Math.min(pages, ps+4);
-  ps = Math.max(1, pe-4);
-  if (ps > 1) html += `<button class="page-btn" onclick="(${onPage.toString()})(1)">1</button>`;
-  if (ps > 2) html += `<span class="page-info">…</span>`;
-  for (let p=ps; p<=pe; p++) {
-    html += `<button class="page-btn ${p===current?'active':''}" onclick="(${onPage.toString()})(${p})">${p}</button>`;
-  }
-  if (pe < pages-1) html += `<span class="page-info">…</span>`;
-  if (pe < pages)   html += `<button class="page-btn" onclick="(${onPage.toString()})(${pages})">${pages}</button>`;
-  html += `<button class="page-btn" ${current===pages?'disabled':''} onclick="(${onPage.toString()})(${current+1})">›</button>`;
-
-  el.innerHTML = html;
-}
-
-// ─── SEARCH ─────────────────────────────────────────────────────────────────
-let searchTimer;
-document.getElementById('client-search').addEventListener('input', function() {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => renderSearch(this.value.trim()), 200);
-  document.getElementById('search-clear').classList.toggle('visible', this.value.length > 0);
-});
-document.getElementById('search-clear').addEventListener('click', () => {
-  document.getElementById('client-search').value = '';
-  document.getElementById('search-clear').classList.remove('visible');
-  document.getElementById('search-results').innerHTML = '';
-});
-
-function renderSearch(query) {
-  const el = document.getElementById('search-results');
-  if (query.length < 2) { el.innerHTML = ''; return; }
-
-  const q = query.toLowerCase();
-  const pool = filteredClientes();
-  const matches = pool.filter(c =>
-    String(c['Razon Social']).toLowerCase().includes(q) ||
-    String(c['Cliente']).includes(q)
-  ).slice(0, 40);
-
-  if (!matches.length) {
-    el.innerHTML = '<div class="empty" style="padding:24px">Sin resultados</div>';
-    return;
-  }
-
-  // aggregate by cliente across months in selection
-  const byClient = {};
-  matches.forEach(c => {
-    const key = c.Cliente;
-    if (!byClient[key]) byClient[key] = { ...c, monto: 0, peso: 0, meses: new Set() };
-    byClient[key].monto += c.monto;
-    byClient[key].peso  += c.peso;
-    byClient[key].meses.add(c.mes);
+  // sort clients
+  const sorted = clientes.slice().sort((a,b)=>{
+    let av=a[detailState.sortCol], bv=b[detailState.sortCol];
+    return av<bv?(detailState.sortDir==='asc'?-1:1):av>bv?(detailState.sortDir==='asc'?1:-1):0;
   });
-  const list = Object.values(byClient);
 
-  el.innerHTML = `<div class="table-wrap" style="margin-top:0;border-radius:8px">
+  const maxM = Math.max(...sorted.map(c=>c.monto),1);
+  const maxP = Math.max(...sorted.map(c=>c.peso),1);
+
+  document.getElementById('detail-tbody').innerHTML = sorted.map(c=>`<tr>
+    <td class="mono t3">${c.Cliente}</td>
+    <td style="font-weight:500">${c['Razon Social']}</td>
+    <td class="r">
+      <div class="num-cell">
+        <div class="bar-bg"><div class="bar-fill" style="width:${(c.monto/maxM*100).toFixed(1)}%;background:#3b82f6"></div></div>
+        <span class="mono">${fmtFull(c.monto)}</span>
+      </div>
+    </td>
+    <td class="r">
+      <div class="num-cell">
+        <div class="bar-bg"><div class="bar-fill" style="width:${(c.peso/maxP*100).toFixed(1)}%;background:#22c55e"></div></div>
+        <span class="mono t2">${c.peso.toFixed(2)}</span>
+      </div>
+    </td>
+  </tr>`).join('');
+
+  document.getElementById('detail-panel').classList.add('open');
+  document.getElementById('detail-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  renderRutas(); // re-highlight selected
+}
+
+function closeDetail() {
+  selectedPlanilla = null;
+  document.getElementById('detail-panel').classList.remove('open');
+  renderRutas();
+}
+
+// detail sort headers
+document.querySelectorAll('[data-col2]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const col=th.dataset.col2;
+    if(detailState.sortCol===col) detailState.sortDir=detailState.sortDir==='asc'?'desc':'asc';
+    else { detailState.sortCol=col; detailState.sortDir='desc'; }
+    document.querySelectorAll('[data-col2]').forEach(t=>t.classList.remove('sorted2','sort-asc2','sort-desc2'));
+    th.classList.add('sorted2','sort-'+detailState.sortDir+'2');
+    if(selectedPlanilla!==null) openDetail(selectedPlanilla);
+  });
+});
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+let searchTimer;
+document.getElementById('csearch').addEventListener('input',function(){
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>renderSearch(this.value.trim()),200);
+  document.getElementById('clr-btn').classList.toggle('on',this.value.length>0);
+});
+document.getElementById('clr-btn').addEventListener('click',()=>{
+  document.getElementById('csearch').value='';
+  document.getElementById('clr-btn').classList.remove('on');
+  document.getElementById('search-results').innerHTML='';
+});
+
+function renderSearch(q){
+  const el=document.getElementById('search-results');
+  if(q.length<2){el.innerHTML='';return;}
+  const ql=q.toLowerCase();
+
+  // aggregate per client across filtered data
+  const pool = filtClientes();
+  const map={};
+  pool.forEach(c=>{
+    const qs=String(c['Razon Social']).toLowerCase();
+    const qc=String(c['Cliente']);
+    if(!qs.includes(ql)&&!qc.includes(ql)) return;
+    if(!map[c.Cliente]) map[c.Cliente]={...c,monto:0,peso:0,planillas:new Set(),meses:new Set()};
+    map[c.Cliente].monto+=c.monto;
+    map[c.Cliente].peso+=c.peso;
+    map[c.Cliente].planillas.add(c.planilla_num);
+    map[c.Cliente].meses.add(c.mes);
+  });
+  const list=Object.values(map).sort((a,b)=>b.monto-a.monto).slice(0,50);
+
+  if(!list.length){el.innerHTML='<div class="empty" style="padding:20px">Sin resultados</div>';return;}
+  const maxM=Math.max(...list.map(c=>c.monto),1);
+  const maxP=Math.max(...list.map(c=>c.peso),1);
+
+  el.innerHTML=`<div class="tbl-wrap" style="margin-top:0;border:none;border-top:1px solid var(--border);border-radius:0">
     <table>
       <thead><tr>
-        <th>Cód.</th>
-        <th>Razón social</th>
-        <th>Vendedor</th>
-        <th class="num">Monto $</th>
-        <th class="num">Peso kg</th>
-        <th class="num">Meses</th>
+        <th>Cód.</th><th>Cliente</th><th>Vendedor</th>
+        <th class="r">Monto $</th><th class="r">Peso kg</th><th class="r">Rutas</th>
       </tr></thead>
       <tbody>
-      ${list.map(c => {
-        const vc = VCOLORS[c.Vendedor] || '';
-        const nombre = DB.vendedores[c.Vendedor] || c['Descripcion Vendedor'] || c.Vendedor;
+      ${list.map(c=>{
+        const vc=VC[c.Vendedor]||'';
         return `<tr>
-          <td class="mono text3">${c.Cliente}</td>
+          <td class="mono t3">${c.Cliente}</td>
           <td style="font-weight:500">${c['Razon Social']}</td>
-          <td><span class="badge ${vc}"><span class="badge-dot"></span>${(nombre||'').split(' ')[0]}</span></td>
-          <td class="num mono">${fmtFull$(c.monto)}</td>
-          <td class="num mono text2">${c.peso.toFixed(1)}</td>
-          <td class="num mono text3">${c.meses.size}</td>
+          <td><span class="vbadge ${vc}"><span class="dot"></span>${vName(c.Vendedor)}</span></td>
+          <td class="r">
+            <div class="num-cell">
+              <div class="bar-bg"><div class="bar-fill" style="width:${(c.monto/maxM*100).toFixed(1)}%;background:#3b82f6"></div></div>
+              <span class="mono">${fmtFull(c.monto)}</span>
+            </div>
+          </td>
+          <td class="r">
+            <div class="num-cell">
+              <div class="bar-bg"><div class="bar-fill" style="width:${(c.peso/maxP*100).toFixed(1)}%;background:#22c55e"></div></div>
+              <span class="mono t2">${c.peso.toFixed(2)}</span>
+            </div>
+          </td>
+          <td class="r mono t3">${c.planillas.size}</td>
         </tr>`;
       }).join('')}
       </tbody>
@@ -682,136 +548,108 @@ function renderSearch(query) {
   </div>`;
 }
 
-// ─── FILTERS RENDER ──────────────────────────────────────────────────────────
-function renderFilters() {
-  // months
-  const mp = document.getElementById('month-pills');
-  // "Todos" pill
-  let html = `<button class="pill ${state.meses.length===0?'active':''}" data-m="all">Todos</button>`;
-  DB.meses.forEach(m => {
-    const on = state.meses.includes(m);
-    html += `<button class="pill ${on?'active':''}" data-m="${m}">${mesLabel(m)}</button>`;
-  });
-  mp.innerHTML = html;
-  mp.querySelectorAll('.pill').forEach(btn => btn.addEventListener('click', () => {
-    const m = btn.dataset.m;
-    if (m === 'all') { state.meses = []; }
-    else {
-      const idx = state.meses.indexOf(m);
-      if (idx > -1) state.meses.splice(idx,1);
-      else state.meses.push(m);
-    }
-    state.page = 1;
-    render();
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+function renderFilters(){
+  const mp=document.getElementById('month-pills');
+  let h=`<button class="pill ${!state.meses.length?'on':''}" data-m="all">Todos</button>`;
+  DB.meses.forEach(m=>{ h+=`<button class="pill ${state.meses.includes(m)?'on':''}" data-m="${m}">${mesLabel(m)}</button>`; });
+  mp.innerHTML=h;
+  mp.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{
+    const m=b.dataset.m;
+    if(m==='all') state.meses=[];
+    else { const i=state.meses.indexOf(m); i>-1?state.meses.splice(i,1):state.meses.push(m); }
+    state.page=1; render();
   }));
 
-  // vendors
-  const vp = document.getElementById('vendor-pills');
-  let vhtml = `<button class="pill ${state.vendedores.length===0?'active':''}" data-v="all">Todos</button>`;
-  Object.entries(DB.vendedores).forEach(([id, nombre]) => {
-    const on = state.vendedores.includes(parseInt(id));
-    const firstName = nombre.split(' ')[0];
-    vhtml += `<button class="pill ${on?'active':''}" data-v="${id}">${firstName}</button>`;
+  const vp=document.getElementById('vendor-pills');
+  let vh=`<button class="pill ${!state.vendedores.length?'on':''}" data-v="all">Todos</button>`;
+  Object.entries(DB.vendedores).forEach(([id,nombre])=>{
+    const on=state.vendedores.includes(+id);
+    vh+=`<button class="pill ${on?'on':''}" data-v="${id}">${nombre.split(' ')[0]}</button>`;
   });
-  vp.innerHTML = vhtml;
-  vp.querySelectorAll('.pill').forEach(btn => btn.addEventListener('click', () => {
-    const v = btn.dataset.v;
-    if (v === 'all') { state.vendedores = []; }
-    else {
-      const vi = parseInt(v);
-      const idx = state.vendedores.indexOf(vi);
-      if (idx > -1) state.vendedores.splice(idx,1);
-      else state.vendedores.push(vi);
-    }
-    state.page = 1;
-    render();
+  vp.innerHTML=vh;
+  vp.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{
+    const v=b.dataset.v;
+    if(v==='all') state.vendedores=[];
+    else { const vi=+v; const i=state.vendedores.indexOf(vi); i>-1?state.vendedores.splice(i,1):state.vendedores.push(vi); }
+    state.page=1; render();
   }));
 }
 
-// ─── SORT HEADER ─────────────────────────────────────────────────────────────
-document.querySelectorAll('#rutas-table thead th[data-col]').forEach(th => {
-  th.addEventListener('click', () => {
-    const col = th.dataset.col;
-    if (state.sortCol === col) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
-    else { state.sortCol = col; state.sortDir = 'desc'; }
-    state.page = 1;
-    document.querySelectorAll('#rutas-table thead th').forEach(t => t.classList.remove('sorted','sort-asc','sort-desc'));
-    th.classList.add('sorted', 'sort-' + state.sortDir);
+// ── SORT HEADERS ──────────────────────────────────────────────────────────────
+document.querySelectorAll('#rutas-tbl thead th[data-col]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const col=th.dataset.col;
+    if(state.sortCol===col) state.sortDir=state.sortDir==='asc'?'desc':'asc';
+    else { state.sortCol=col; state.sortDir='desc'; }
+    state.page=1;
+    document.querySelectorAll('#rutas-tbl thead th').forEach(t=>t.classList.remove('sorted','sort-asc','sort-desc'));
+    th.classList.add('sorted','sort-'+state.sortDir);
     renderRutas();
   });
 });
 
-// ─── MASTER RENDER ───────────────────────────────────────────────────────────
-function render() {
-  renderFilters();
-  renderKPIs();
-  renderRutas();
-  // re-run search if active
-  const q = document.getElementById('client-search').value.trim();
-  if (q.length >= 2) renderSearch(q);
+// ── PAGINATION ────────────────────────────────────────────────────────────────
+function renderPag(total,current,perPage,id,cb){
+  const pages=Math.ceil(total/perPage);
+  const el=document.getElementById(id);
+  if(pages<=1){el.innerHTML='';return;}
+  const s=(current-1)*perPage+1, e=Math.min(current*perPage,total);
+  let h=`<span class="pinfo">${s}-${e} de ${total}</span>`;
+  h+=`<button class="pbtn" ${current===1?'disabled':''} onclick="(${cb.toString()})(${current-1})">‹</button>`;
+  let ps=Math.max(1,current-2), pe=Math.min(pages,ps+4); ps=Math.max(1,pe-4);
+  if(ps>1) h+=`<button class="pbtn" onclick="(${cb.toString()})(1)">1</button>`;
+  if(ps>2) h+=`<span class="pinfo">…</span>`;
+  for(let p=ps;p<=pe;p++) h+=`<button class="pbtn ${p===current?'on':''}" onclick="(${cb.toString()})(${p})">${p}</button>`;
+  if(pe<pages-1) h+=`<span class="pinfo">…</span>`;
+  if(pe<pages)   h+=`<button class="pbtn" onclick="(${cb.toString()})(${pages})">${pages}</button>`;
+  h+=`<button class="pbtn" ${current===pages?'disabled':''} onclick="(${cb.toString()})(${current+1})">›</button>`;
+  el.innerHTML=h;
 }
 
-// ─── LOAD JSON ───────────────────────────────────────────────────────────────
-function loadData(data) {
-  DB = data;
-  // Ensure vendor keys are ints
-  const vmap = {};
-  Object.entries(data.vendedores).forEach(([k,v]) => vmap[parseInt(k)] = v);
-  DB.vendedores = vmap;
+// ── MASTER RENDER ─────────────────────────────────────────────────────────────
+function render(){
+  renderFilters(); renderKPIs(); renderRutas();
+  const q=document.getElementById('csearch').value.trim();
+  if(q.length>=2) renderSearch(q);
+}
 
-  state.meses = [];
-  state.vendedores = [];
-  state.page = 1;
-
-  // last updated
-  const dates = DB.rutas.map(r => r['Fecha Comprobante']).filter(Boolean).sort();
-  const last = dates[dates.length-1];
-  document.getElementById('last-updated').textContent = last ? 'Datos al ' + fmtDate(last) : '';
-
+// ── LOAD DATA ────────────────────────────────────────────────────────────────
+function loadData(data){
+  DB=data;
+  const vmap={};
+  Object.entries(data.vendedores).forEach(([k,v])=>vmap[+k]=v);
+  DB.vendedores=vmap;
+  state.meses=[]; state.vendedores=[]; state.page=1;
+  const dates=DB.rutas.map(r=>r['Fecha Comprobante']).filter(Boolean).sort();
+  const last=dates[dates.length-1];
+  document.getElementById('last-upd').textContent=last?'Al '+fmtDate(last):'';
   render();
   document.getElementById('loading').classList.add('hidden');
 }
 
-// ─── FILE UPLOAD ─────────────────────────────────────────────────────────────
-document.getElementById('file-input').addEventListener('change', function(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const data = JSON.parse(ev.target.result);
-      loadData(data);
-      showToast('✓ Datos actualizados');
-    } catch(err) {
-      alert('Error al leer el archivo JSON: ' + err.message);
-    }
+document.getElementById('file-input').addEventListener('change',function(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try { loadData(JSON.parse(ev.target.result)); showToast('✓ Datos actualizados'); }
+    catch(err) { alert('Error al leer el JSON: '+err.message); }
   };
-  reader.readAsText(file);
-  this.value = '';
+  reader.readAsText(file); this.value='';
 });
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500);
 }
 
-// ─── INIT ────────────────────────────────────────────────────────────────────
-// Try to load embedded data first
-(async function() {
+(async function(){
   try {
-    const resp = await fetch('data.json');
-    if (!resp.ok) throw new Error('no data.json');
-    const data = await resp.json();
-    loadData(data);
+    const resp=await fetch('data.json'); if(!resp.ok) throw new Error();
+    loadData(await resp.json());
   } catch {
-    // Show empty state — user must upload
-    DB.meses = [];
-    DB.vendedores = {};
-    DB.rutas = [];
-    DB.clientes = [];
-    document.getElementById('last-updated').textContent = 'Sin datos';
+    DB.meses=[]; DB.vendedores={}; DB.rutas=[]; DB.clientes=[];
+    document.getElementById('last-upd').textContent='Sin datos';
     document.getElementById('loading').classList.add('hidden');
     renderFilters();
   }
